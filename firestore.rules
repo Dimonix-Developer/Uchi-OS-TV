@@ -5,6 +5,13 @@ service cloud.firestore {
       function signedIn() { return request.auth != null; }
       function isTv() { return signedIn() && resource.data.tvUid == request.auth.uid; }
       function isPairedPhone() { return signedIn() && resource.data.phoneUid == request.auth.uid; }
+      function validRemote(r) {
+        return r is map
+          && r.keys().hasOnly(['id','action'])
+          && r.id is string
+          && r.id.size() <= 60
+          && r.action in ['up','down','left','right','ok','back','home','menu','volumeUp','volumeDown','mute','channelUp','channelDown','standby'];
+      }
       function validSettings(s) {
         return s is map
           && s.keys().hasOnly(['brightness','scale','volume','language','theme'])
@@ -27,7 +34,7 @@ service cloud.firestore {
         (isTv()
           && request.resource.data.tvUid == resource.data.tvUid
           && request.resource.data.phoneUid == resource.data.phoneUid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings','updatedAt'])
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings','updatedAt','remote'])
           && validSettings(request.resource.data.settings))
         || (resource.data.phoneUid == null
           && request.resource.data.phoneUid == request.auth.uid
@@ -37,8 +44,9 @@ service cloud.firestore {
         || (isPairedPhone()
           && request.resource.data.phoneUid == resource.data.phoneUid
           && request.resource.data.tvUid == resource.data.tvUid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings','updatedAt'])
-          && validSettings(request.resource.data.settings))
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings','updatedAt','remote'])
+          && validSettings(request.resource.data.settings)
+          && (!('remote' in request.resource.data) || validRemote(request.resource.data.remote)))
       );
       allow delete: if isTv();
     }
