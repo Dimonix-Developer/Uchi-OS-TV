@@ -5,19 +5,40 @@ service cloud.firestore {
       function signedIn() { return request.auth != null; }
       function isTv() { return signedIn() && resource.data.tvUid == request.auth.uid; }
       function isPairedPhone() { return signedIn() && resource.data.phoneUid == request.auth.uid; }
+      function validSettings(s) {
+        return s is map
+          && s.keys().hasOnly(['brightness','scale','volume','language','theme'])
+          && s.brightness is string
+          && s.scale is string
+          && s.volume is string
+          && s.language in ['ru','en']
+          && s.theme in ['dark','blue'];
+      }
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['tvUid','phoneUid','settings','expiresAt','createdAt','updatedAt'])
         && request.resource.data.tvUid == request.auth.uid
         && request.resource.data.phoneUid == null
         && request.resource.data.expiresAt is timestamp
         && request.resource.data.expiresAt > request.time
-        && request.resource.data.settings is map;
+        && validSettings(request.resource.data.settings);
       allow get: if signedIn() && (resource.data.tvUid == request.auth.uid || resource.data.phoneUid == request.auth.uid || request.time < resource.data.expiresAt);
       allow list: if false;
       allow update: if signedIn() && (
-        (isTv() && request.resource.data.tvUid == resource.data.tvUid && request.resource.data.phoneUid == resource.data.phoneUid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings','updatedAt']))
-        || (resource.data.phoneUid == null && request.resource.data.phoneUid == request.auth.uid && request.resource.data.tvUid == resource.data.tvUid && request.time < resource.data.expiresAt && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phoneUid','pairedAt']))
-        || (isPairedPhone() && request.resource.data.phoneUid == resource.data.phoneUid && request.resource.data.tvUid == resource.data.tvUid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings','updatedAt']))
+        (isTv()
+          && request.resource.data.tvUid == resource.data.tvUid
+          && request.resource.data.phoneUid == resource.data.phoneUid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings','updatedAt'])
+          && validSettings(request.resource.data.settings))
+        || (resource.data.phoneUid == null
+          && request.resource.data.phoneUid == request.auth.uid
+          && request.resource.data.tvUid == resource.data.tvUid
+          && request.time < resource.data.expiresAt
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phoneUid','pairedAt']))
+        || (isPairedPhone()
+          && request.resource.data.phoneUid == resource.data.phoneUid
+          && request.resource.data.tvUid == resource.data.tvUid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings','updatedAt'])
+          && validSettings(request.resource.data.settings))
       );
       allow delete: if isTv();
     }
