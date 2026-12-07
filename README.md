@@ -1,18 +1,46 @@
 # Uchi TV OS
 
-A browser-based Smart TV interface prototype.
+**Uchi TV OS** — браузерный прототип интерфейса Smart TV. Стиль главного экрана вдохновлён Google TV, загрузочная заставка использует собственную айдентику Uchi TV OS.
 
-## Features
-- 10-second animated startup screen.
-- Google TV-inspired home screen and app tiles.
-- App shortcuts, search, guest profile dialog.
-- TV settings for brightness, interface scale, volume preference, language and theme.
-- Network status indicator (browser connectivity only).
-- Mini-games: Tic-tac-toe, Memory and Snake.
-- Local interface reset with confirmation.
+## Запуск
+Открой: https://dimonix-developer.github.io/Uchi-OS-TV/
 
-## Run
-Open `index.html` in a modern browser. For GitHub Pages, enable Pages from the repository's `main` branch and root folder.
+Если GitHub Pages ещё не включён:
+1. Открой Settings репозитория.
+2. Перейди в Pages.
+3. Выбери публикацию из ветки `main` и папки `/ (root)`.
+4. Сохрани настройки и дождись публикации.
 
-## Notes
-This is a web-based TV interface prototype, not firmware. It cannot change the television's native Wi-Fi, HDMI, panel calibration, speaker volume or device-level settings. App shortcuts open web services where supported.
+Также можно открыть `index.html` через современный браузер или локальный веб-сервер.
+
+## Разделы
+- **Главная** — приветственный экран и быстрые карточки приложений.
+- **Приложения** — ярлыки веб-сервисов и разделов.
+- **Игры** — встроенные мини-игры.
+- **Настройки** — параметры внешнего вида и локальные настройки интерфейса.
+- **Поиск** — открывает веб-поиск.
+- **Профиль** — локальный гостевой профиль-прототип.
+
+## Мини-игры
+- Крестики-нолики.
+- Игра на память.
+- Змейка с управлением стрелками клавиатуры.
+
+## Настройки
+В текущей версии доступны яркость отображения интерфейса, масштаб, уровень настройки для звукового интерфейса (параметр прототипа), язык (частично), тема, индикатор сетевого подключения браузера и сброс сохранённых настроек Uchi TV OS. Настройки сохраняются локально в браузере.
+
+## Структура файлов
+- `index.html` — интерфейс, стили и логика прототипа.
+- `manifest.webmanifest` — метаданные веб-приложения.
+- `README.md` — документация.
+
+## Важно: это веб-прототип
+Uchi TV OS пока не является прошивкой телевизора и не устанавливается вместо заводской ОС. Браузерная версия не может напрямую управлять системным Wi-Fi, HDMI, аппаратной яркостью панели, физической громкостью, системными аккаунтами или заводским сбросом телевизора.
+
+Кнопка сброса удаляет только сохранённые настройки интерфейса Uchi TV OS из браузера. Она не очищает данные телевизора и не сбрасывает его заводские параметры.
+
+## Совместимость и управление
+Проект рассчитан на современный браузер и большой экран. Управление с пульта зависит от того, как телевизор передаёт события клавиатуры и фокуса браузеру. На разных моделях поведение может отличаться.
+
+## Статус
+Проект находится на ранней стадии разработки. Функции, совместимость и оформление будут расширяться.
