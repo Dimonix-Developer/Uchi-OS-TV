@@ -1,0 +1,10 @@
+{
+  "name": "Uchi TV OS",
+  "short_name": "Uchi TV",
+  "description": "Smart TV interface prototype",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10131b",
+  "theme_color": "#10131b",
+  "icons": []
+}
