@@ -79,10 +79,10 @@ body[data-theme="dark"] #welcomeScreen{background:radial-gradient(ellipse at 50%
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const APP_VERSION='1.4.1',VERSION_URL='https://dimonix-developer.github.io/Uchi-OS-TV/version.json';
 const boot=$('#boot'),app=$('#app'),unsupported=$('#unsupportedNotice');let bootStarted=false;async function startSystem(){if(bootStarted)return;bootStarted=true;unsupported.style.display='none';boot.style.display='grid';boot.style.opacity='1';let delay=650;$('#bootCaption').textContent=navigator.onLine?'ПРОВЕРКА ПОДКЛЮЧЕНИЯ…':'ЗАПУСК БЕЗ ИНТЕРНЕТА…';if(navigator.onLine){const started=performance.now();try{await Promise.race([fetch(VERSION_URL+'?boot='+Date.now(),{cache:'no-store'}).then(r=>r.ok),new Promise(resolve=>setTimeout(resolve,1300))]);delay=Math.max(500,Math.min(1800,Math.round(performance.now()-started)+250))}catch(e){delay=800}}await new Promise(resolve=>setTimeout(resolve,delay));boot.style.opacity='0';setTimeout(()=>{boot.style.display='none';if(localStorage.getItem('uchi-tv-setup-complete')==='yes'){app.style.display='block';$('#welcomeScreen').style.display='none';page('home')}else{$('#welcomeScreen').style.display='grid'}},350)}const tvDevice=/SmartTV|Tizen|Web0?S|HbbTV|NetCast|BRAVIA|AFT|GoogleTV|Android TV|AppleTV/i.test(navigator.userAgent);if(!tvDevice&&/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){location.replace('remote.html'+location.search);return}const mobileDevice=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);if(!tvDevice&&!mobileDevice){boot.style.display='none';unsupported.style.display='grid';$('#continueUnsupported').onclick=startSystem;const exitPage=()=>{window.close();setTimeout(()=>{if(!window.closed)location.replace('about:blank')},100)};$('#refuseUnsupported').onclick=exitPage;$('#exitUnsupported').onclick=exitPage;$('#desktopExit').style.display='inline-block';$('#desktopExit').onclick=exitPage;}else{startSystem();}
-function page(id){$('.page').forEach(p=>p.classList.toggle('active',p.id===id));$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
+function page(id){$$('.page').forEach(p=>p.classList.toggle('active',p.id===id));$$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));}
 let remoteVolumeMuted=false;
 function moveRemoteFocus(direction){
- const items=$('[data-page], [data-go], [data-app], [data-game], button, input, select, a[href]').filter(el=>el.offsetParent!==null&&!el.disabled);
+ const items=$$('[data-page], [data-go], [data-app], [data-game], button, input, select, a[href]').filter(el=>el.offsetParent!==null&&!el.disabled);
  const current=document.activeElement;
  if(!items.includes(current)){(items[0]||document.body).focus?.();return}
  const r=current.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
@@ -91,12 +91,12 @@ function moveRemoteFocus(direction){
 }
 function handleRemoteCommand(action){
  if(['up','down','left','right'].includes(action)){moveRemoteFocus(action);return}
- if(action==='ok'){const el=document.activeElement;if(el&&el!==document.body&&typeof el.click==='function')el.click();else {const first=$('#app button').find(x=>x.offsetParent!==null);first?.focus()}return}
+ if(action==='ok'){const el=document.activeElement;if(el&&el!==document.body&&typeof el.click==='function')el.click();else {const first=$$('#app button').find(x=>x.offsetParent!==null);first?.focus()}return}
  if(action==='back'){if($('#modal').classList.contains('open'))closeModal();else page('home');return}
  if(action==='home'){if($('#modal').classList.contains('open'))closeModal();page('home');return}
  if(action==='menu'){if($('#modal').classList.contains('open'))closeModal();page('settings');return}
  if(action==='volumeUp'||action==='volumeDown'||action==='mute'){let v=Number($('#volume').value);if(action==='mute'){remoteVolumeMuted=!remoteVolumeMuted;$('#volume').value=remoteVolumeMuted?'0':String(Math.max(15,v||50))}else{$('#volume').value=String(Math.max(0,Math.min(100,v+(action==='volumeUp'?5:-5))));remoteVolumeMuted=false}apply();save();return}
- if(action==='channelUp'||action==='channelDown'){const ids=['home','apps','games','settings'],current=ids.indexOf($('.page').find(x=>x.classList.contains('active'))?.id||'home');page(ids[(current+(action==='channelUp'?1:ids.length-1))%ids.length]);return}
+ if(action==='channelUp'||action==='channelDown'){const ids=['home','apps','games','settings'],current=ids.indexOf($$('.page').find(x=>x.classList.contains('active'))?.id||'home');page(ids[(current+(action==='channelUp'?1:ids.length-1))%ids.length]);return}
  if(action==='standby'){showModal('Режим ожидания','<div style="text-align:center;padding:35px 10px"><div style="font-size:54px">🌙</div><h2>Uchi TV OS приостановлена</h2><p>Нажмите «Продолжить», чтобы вернуться к просмотру.</p><button class="action" id="resumeRemote">Продолжить</button></div>');$('#resumeRemote').onclick=closeModal}
 }
 
